@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1d130c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Long Overdue</title>
+<meta name="apple-mobile-web-app-title" content="Long Overdue">
+<link rel="manifest" href="/app.webmanifest">
+<link rel="icon" href="/icon.png">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="preload" as="image" href="/menu/logo-chips.png">
+<style>html, body { background: #000; } #opening { position: fixed; inset: 0; z-index: 90; background: #000; }</style>
+<script>try { if (sessionStorage.getItem('washboard-rejoin') || sessionStorage.getItem('lo-drive')) document.documentElement.classList.add('onward'); } catch { /* private window */ }</script>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<div id="opening" aria-hidden="true"><h1><span class="word"><span>Long</span><img class="chips" src="/menu/logo-chips.png" alt=""></span><span class="word"><span>Overdue</span><img class="chips" src="/menu/logo-chips.png" alt=""></span></h1></div>
+<canvas id="view"></canvas>
+<div id="scenery" aria-hidden="true" hidden></div>
+<div id="leap" aria-live="polite"><i></i><b></b><hr><span></span></div>
+
+<section id="title" class="menu">
+  <div id="brand"><p class="kick">A co-op road trip</p><h1 aria-label="Long Overdue"><span class="word"><span>Long</span><img class="chips" src="/menu/logo-chips.png" alt="" aria-hidden="true"></span><span class="word"><span>Overdue</span><img class="chips" src="/menu/logo-chips.png" alt="" aria-hidden="true"></span></h1></div>
+  <p id="line">The trip we always wanted.</p>
+  <p id="lede">A truck, four springs and a bad road.</p>
+  <nav id="menu" aria-label="Main menu">
+    <div class="row" data-act="drive"><button>Drive</button><p class="sub"></p></div>
+    <div class="row" data-act="friends"><button>Drive with friends</button><p class="sub"></p></div>
+    <div class="row" data-act="diary"><button>Diary</button><p class="sub"></p></div>
+    <div class="row" data-act="settings"><button>Settings</button><p class="sub"></p></div>
+  </nav>
+  <div id="foot"><span>Early build</span><span class="keyhint">Enter to drive · Esc for settings</span><p id="driver"></p></div>
+  <div id="plates"></div>
+  <div id="maps" role="group" aria-label="Map"></div>
+  <div id="picks"><button id="say" aria-pressed="false" hidden>Talk</button><div class="emotes" id="lobbyEmotes" role="group" aria-label="Emotes"></div><button id="hear" aria-expanded="false" aria-label="Friends' voices" title="Friends' voices" hidden></button><div id="cars" class="pick" role="group" aria-label="Vehicle"></div>
+  <div id="traffic" class="pick" role="group" aria-label="Traffic" hidden></div></div>
+  <div id="party" hidden><div id="invite" hidden><span class="head">The lobby</span><b></b><button id="share"></button><button id="quit">Leave lobby</button><i class="link"></i></div><p id="partyText" aria-live="polite"></p><div id="plan" aria-live="polite" hidden><h2></h2><p></p><button id="skip" hidden></button></div></div>
+  <div id="door" hidden>
+    <h2>Drive with <span>friends</span></h2>
+    <div id="ways">
+      <div id="makeWay" class="lane"><button id="make">Create a lobby</button><p id="makeText" aria-live="polite"></p></div>
+      <p class="or">or</p>
+      <form id="codeForm" class="lane"><button id="join">Join a friend</button><label id="tiles"><span></span><span></span><span></span><span></span><input id="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Your friend's 4-character code" aria-describedby="doorText"></label><p id="doorText" aria-live="polite"></p></form>
+    </div>
+    <section id="mine" aria-label="Your driving licence"><div class="dl"></div><p id="mineText" aria-live="polite"></p><label id="nameLine"><input id="name" maxlength="20" autocomplete="off" spellcheck="false" enterkeyhint="done" placeholder="Your name" aria-label="Your name" aria-describedby="mineText"><span id="nameTag"><b></b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg></span></label></section>
+    <button id="undo">Menu</button>
+  </div>
+  <div id="acts"><button id="go" disabled>Grading the road…</button>
+  <button id="solo" hidden>Start solo</button>
+</div><p id="sayNote" aria-live="polite"></p>
+  <div id="journey" role="dialog" aria-label="Roads finished" hidden><h2></h2><ol></ol><button>Close</button></div>
+</section>
+<div id="finished" role="dialog" aria-live="polite" hidden><i></i><h2></h2><p></p><p></p><div><button class="stay">Keep driving</button><button class="go"></button></div></div>
+
+<div id="voices" role="group" aria-label="Friends' voices" hidden><div class="head">Voices<button class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div><div class="lines"></div></div>
+<div id="hud" hidden>
+  <div id="tags" aria-hidden="true"></div>
+  <div id="crew" aria-label="Players" hidden></div>
+  <div class="emotes" id="hudEmotes" role="group" aria-label="Emotes" hidden></div><p id="emoteSay" class="sr" aria-live="polite"></p>
+  <button id="mic" aria-label="Microphone" aria-pressed="false" title="Microphone (N)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3A3 3 0 0 0 9 6V11A3 3 0 0 0 15 11V6A3 3 0 0 0 12 3M5.5 11A6.5 6.5 0 0 0 18.5 11M12 17.5V21"/><path class="slash" d="M4 4L20 20"/></svg></button>
+  <div id="sus" aria-label="Suspension travel">
+    <div id="rig"></div>
+    <div id="tune" hidden></div>
+    <div id="row"><div id="setups" role="group" aria-label="Suspension setup"></div><button id="tuneBtn" aria-expanded="false">Tune</button></div>
+  </div>
+  <div id="trip" hidden><b></b><span></span><div><i></i></div></div>
+  <div id="call" aria-live="polite"><b></b><span></span></div>
+  <div id="box">
+    <div id="shiftHint" aria-live="polite"></div>
+    <div id="gate" role="group" aria-label="Gear lever"></div>
+    <div id="drive"><button id="ign" aria-pressed="true" title="Engine start, stop (I)" aria-label="Engine start and stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v7.5M7.2 6.6a7 7 0 1 0 9.6 0"/></svg><span>Stop</span></button><button id="auto" aria-pressed="true" title="Automatic (G)">Auto</button><button id="eco" aria-pressed="false" title="Eco mode: 30% power (O)">Eco</button><button id="low" aria-pressed="false" title="Low range (Z)">Low</button><button id="awd" aria-pressed="true" title="All-wheel drive (F)">AWD</button><button id="lock" aria-pressed="false" title="Diff lock (X)">Lock</button></div>
+  </div>
+  <div id="speed"><b id="kmh">0</b><span>km/h</span><i id="gear">1</i><div id="rev"><div></div></div></div>
+  <div id="dmg" role="meter" aria-label="Damage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span>Damage</span><b>0%</b><div><i></i></div></div>
+  <div id="signals" class="open" data-beam="1" data-sig="0" role="group" aria-label="Lights"><button id="sigL" title="Left indicator (,)" aria-label="Left indicator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4 3 12l8 8v-5h10V9H11Z"/></svg></button><button id="hazard" title="Hazard lights (/)" aria-label="Hazard lights"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="o" d="M12 3 22 20H2Z"/><path class="o" d="M12 9.5 16.4 17H7.6Z"/></svg></button><button id="park" title="Parking brake (hold Space)" aria-label="Parking brake"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="o" cx="12" cy="12" r="8.5"/><path d="M10 7.5h3a2.6 2.6 0 0 1 0 5.2h-1.4V16.5H10Z"/></svg></button><button id="beam" title="Headlights: off, low, high (K)" aria-label="Headlights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5c-4 0-4 14 0 14 4 0 7-3 7-7s-3-7-7-7Z"/><path class="o lo" d="M10 8 3 10M10 12 3 14M10 16 3 18"/><path class="o hi" d="M10 7H3M10 12H3M10 17H3"/></svg></button><button id="sigR" title="Right indicator (.)" aria-label="Right indicator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 4 8 8-8 8v-5H3V9h10Z"/></svg></button></div>
+  <div id="xp" hidden><b></b><span></span><div><i></i></div></div>
+  <div id="fuel" role="meter" aria-label="Fuel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" hidden><span>Fuel</span><b>100%</b><div><i></i></div></div>
+  <button id="give" hidden></button>
+  <button id="mend" title="Fix a tyre (Enter)" hidden><svg viewBox="0 0 32 24" aria-hidden="true"><path d="M10 3H19V6H16V8H21L24 11H26V8H30V20H26V17H24L21 21H11L8 18H6V14H4V18H1V8H4V12H6V10L8 8H13V6H10Z"/></svg><b></b></button>
+  <button id="toll" hidden title="Pay the toll (Enter)"><b>&#8377;</b>Pay toll</button>
+  <button id="repair" hidden title="Repair (Enter)">Repair</button>
+  <div id="wait" hidden><p></p><button hidden></button></div>
+  <button id="pump" hidden title="Hold to fill the tank (hold U)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V5.5A1.5 1.5 0 0 1 6.5 4h6A1.5 1.5 0 0 1 14 5.5V20M3.5 20h12M7 8h5M14 9.5h2.2a1.3 1.3 0 0 1 1.3 1.3V16a1.25 1.25 0 0 0 2.5 0V8.5L17.5 6"/></svg><span>Hold to fill</span><b>0%</b></button>
+  <div id="halt" hidden><b>Fuel stop</b><p aria-live="polite"></p><div class="job"><i></i></div><button id="onward">Drive on</button><button id="also" hidden></button><button id="bring" hidden></button></div>
+  <button id="help" hidden></button>
+  <div id="fix" hidden>
+    <b></b><span></span>
+    <button id="spin" aria-label="Turn the wrench"><svg viewBox="-100 -100 200 200" aria-hidden="true"><circle class="rail" r="78"/><circle class="zone" r="78" pathLength="360"/><path class="nut" d="M28 0 14 24.200-14 24.200-28 0-14-24.200 14-24.200Z"/><circle class="stud" r="11"/><g class="wrench"><path d="M20 12 32 22H42L48 8H80A8 8 0 0 0 80-8H48L42-22H32L20-12H33V12Z"/></g></svg></button>
+    <div class="job"><i></i></div><p>Tap when the wrench is on orange</p>
+    <button id="leave" hidden></button>
+  </div>
+  <button id="book" aria-label="Diary" title="Your diary (Tab)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.500H18.500V20.500H6ZM9.500 3.500V20.500M3.800 8H7M3.800 12H7M3.800 16H7"/></svg></button>
+  <button id="photo" aria-label="Take a photo" title="Take a photo (Y)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3H20V21H4ZM7 6H17V15.500H7ZM7.500 14 10.500 10.500 12.500 12.500 14 11 16.500 14"/></svg></button>
+  <button id="gearwheel" aria-label="Settings" title="Settings (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7H13M19 7H20M4 17H5M11 17H20"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button>
+  <button id="hush" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500H7.500L12 5.500V18.500L7.500 14.500H4ZM15.500 9Q17.500 12 15.500 15M18 6.500Q21.500 12 18 17.500"/><path class="slash" d="M4 4L20 20"/></svg><span></span></button>
+  <div id="note" aria-live="polite"></div>
+</div>
+<div id="blackout" aria-hidden="true"><i></i><b></b><hr><span></span></div>
+<script src="https://game-cdn.poki.com/scripts/v2/poki-sdk.js"></script>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

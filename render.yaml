@@ -1,0 +1,10 @@
+# The always-on server (see README). Render builds the game and runs it from here.
+services:
+  - type: web
+    name: long-overdue-lite
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /status

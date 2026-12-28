@@ -1,0 +1,35 @@
+{
+  "name": "long-overdue-lite",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5182",
+    "build": "vite build",
+    "preview": "vite preview --port 5183",
+    "host": "vite build && node server/host.mjs",
+    "start": "node server/host.mjs --cloud",
+    "sight": "node tools/sight.mjs",
+    "atlas": "node tools/atlas.mjs",
+    "models": "D:/Softwares/Blender/blender.exe -b -P blender/build_models.py",
+    "models:city": "D:/Softwares/Blender/blender.exe -b -P blender/build_city.py",
+    "models:cars": "D:/Softwares/Blender/blender.exe -b -P blender/build_cars.py",
+    "models:jamun": "D:/Softwares/Blender/blender.exe -b -P blender/build_jamun.py",
+    "models:traffic": "D:/Softwares/Blender/blender.exe -b -P blender/build_traffic.py",
+    "models:sahyadri": "D:/Softwares/Blender/blender.exe -b -P blender/build_sahyadri.py",
+    "models:highroad": "D:/Softwares/Blender/blender.exe -b -P blender/build_highroad.py",
+    "test": "node test/governor.mjs && node test/gearbox.mjs && node test/physics.mjs && node test/cars.mjs && node test/blocks.mjs && node test/damage.mjs && node test/gata.mjs && node test/rohtang.mjs && node test/mumbai.mjs && node test/sight.mjs && node test/traffic.mjs && node test/journey.mjs && node test/coop.mjs && node test/radio.mjs && node tools/atlas.mjs --check && node test/lite.mjs"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "three": "^0.187.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4"
+  }
+}
