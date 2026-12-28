@@ -615,16 +615,23 @@ html { cursor: var(--hand); } :where(a, summary, select, input[type=range]) { cu
 #say, #mic, #sayNote, #hear, #voices { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .emotes { display: flex; gap: 6px; }
-.emotes[hidden] { display: none; }
-.emotes button { width: 44px; height: 44px; padding: 0; border-radius: 50%; background: rgba(20, 13, 8, .6); font-size: 24px; line-height: 44px; text-align: center; transition: transform .15s cubic-bezier(.34, 1.6, .64, 1), background .15s; }
-.emotes button:hover { background: rgba(20, 13, 8, .85); transform: scale(1.12); } .emotes button:active { transform: scale(.92); }
-#title.lobby #lobbyEmotes button { width: calc(44px * var(--lu, 1)); height: calc(44px * var(--lu, 1)); min-width: 34px; min-height: 34px; font-size: max(18px, calc(24px * var(--lu, 1))); line-height: 1; }
+.emotes[hidden] { display: none !important; }
+:is(#title, #hud) .emotes button { width: 44px; height: 44px; min-width: 0; padding: 0; border: 0; border-radius: 50%; background: rgba(20, 13, 8, .6); box-shadow: none; font-size: 24px; line-height: 1; text-align: center; transition: transform .15s cubic-bezier(.34, 1.6, .64, 1), background .15s; }
+:is(#title, #hud) .emotes button:hover { background: rgba(20, 13, 8, .85); transform: scale(1.12); } :is(#title, #hud) .emotes button:active { transform: scale(.92); }
 #title:not(.lobby) #lobbyEmotes { display: none; }
+/* in the lobby the emotes sit in the empty stretch of the top row, between Copy invite link and Leave lobby */
+#title.lobby #lobbyEmotes { position: absolute; right: calc(210px * var(--lu, 1)); top: calc(34px * var(--lu, 1)); z-index: 2; }
+#title.lobby #lobbyEmotes button { width: max(34px, calc(46px * var(--lu, 1))); height: max(34px, calc(46px * var(--lu, 1))); font-size: max(19px, calc(25px * var(--lu, 1))); }
+.touch #title.lobby #lobbyEmotes { right: calc(var(--r, 12px) + 150px); top: calc(var(--t, 10px) - 2px); gap: 5px; }
+.touch #title.lobby #lobbyEmotes button { width: 34px; height: 34px; font-size: 19px; }
 #hudEmotes { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 6; }
-.touch #hudEmotes { bottom: auto; top: calc(var(--t, 10px) + 44px); } .touch #hudEmotes button { width: 38px; height: 38px; font-size: 20px; line-height: 38px; }
+.touch #hudEmotes { bottom: auto; top: calc(var(--t, 10px) + 44px); } .touch #hudEmotes button { width: 38px; height: 38px; font-size: 20px; }
+/* an emote pops up over a name in the list or a car's tag; on a licence it sits on the card's top-right corner, so it never runs into the lobby header */
 .emote { position: absolute; left: 50%; bottom: 100%; z-index: 3; margin-bottom: 6px; font-size: 34px; line-height: 1; transform: translateX(-50%); pointer-events: none; animation: emote 2.2s cubic-bezier(.34, 1.5, .64, 1) forwards; filter: drop-shadow(0 4px 6px rgba(10, 6, 3, .45)); }
+#plates .emote { left: auto; right: calc(-20px * var(--k, 1)); bottom: auto; top: calc(-30px * var(--k, 1)); margin: 0; font-size: calc(40px * var(--k, 1)); transform: none; animation-name: emoteCorner; }
 #crew .emote { font-size: 24px; } #crew [data-id] { position: relative; }
 @keyframes emote { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.4); } 12% { opacity: 1; transform: translate(-50%, 0) scale(1.15); } 22% { transform: translate(-50%, 0) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -14px) scale(1); } }
-:is(#plates, #mine) .dl-name, #name { padding-right: calc(24px * var(--k)); } /* generated names are longer: keep them clear of the hologram */
+@keyframes emoteCorner { 0% { opacity: 0; transform: scale(.3) rotate(-20deg); } 12% { opacity: 1; transform: scale(1.2) rotate(8deg); } 24% { transform: scale(1) rotate(0); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px) scale(1); } }
+:is(#plates, #mine) .dl-name, #name { padding-right: calc(22px * var(--k)); } #plates .dl-name { font-size: calc(25px * var(--k)); } /* generated names are longer: smaller, and clear of the hologram */
 #name[readonly] { cursor: default; } #nameLine { cursor: default; }
 #nameTag.roll { cursor: pointer; color: #b3261e; } #nameTag.roll:hover { text-decoration: underline; }
