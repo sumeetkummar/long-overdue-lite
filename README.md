@@ -6,7 +6,7 @@ The web-portal version of Long Overdue, made to fit Poki's rules for players of 
 - **No typed names.** Every driver gets a generated name like "Dusty Mango"; the dice on the friends page rolls a new one. The server refuses any other name.
 - **No radio.** The dashboard radio streamed from outside stations, which a portal does not allow.
 - **No outside links.** The Instagram link is gone from the menu.
-- **Poki SDK.** `src/poki.js` tells Poki when the game has loaded, when driving starts and stops, and asks for an ad break before a solo drive. Away from Poki it does nothing.
+- **Poki SDK.** `src/poki.js` loads Poki's SDK only when the game runs on Poki (or with `?poki` in the address, to try it). It tells Poki when the game has loaded and when driving starts and stops, and asks for an ad break before a solo drive. On any other site, the Render one included, the SDK is never fetched.
 
 Everything else below is from the main game's README.
 
