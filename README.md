@@ -4,7 +4,7 @@ The web-portal version of Long Overdue, made to fit Poki's rules for players of 
 
 - **No voice chat.** Friends say hi with six emotes instead (👋 😂 👍 🎉 😮 🙏), shown over the sender's licence, car and name in the list. The server only passes on those six, at most one every 0.7 s.
 - **No typed names.** Every driver gets a generated name like "Dusty Mango"; the dice on the friends page rolls a new one. The server refuses any other name.
-- **No radio.** The dashboard radio streamed from outside stations, which a portal does not allow.
+- **Its own radio station.** The dashboard radio plays one station, Long Overdue FM: a 2-minute instrumental house track made for the game on Suno (Pro plan, so commercial use is allowed), stored in `public/radio/` and looped. No outside stations are streamed, because a portal does not allow them.
 - **No outside links.** The Instagram link is gone from the menu.
 - **Poki SDK.** `src/poki.js` loads Poki's SDK only when the game runs on Poki (or with `?poki` in the address, to try it). It tells Poki when the game has loaded and when driving starts and stops, and asks for an ad break before a solo drive. On any other site, the Render one included, the SDK is never fetched.
 

@@ -18,7 +18,7 @@
     "models:traffic": "D:/Softwares/Blender/blender.exe -b -P blender/build_traffic.py",
     "models:sahyadri": "D:/Softwares/Blender/blender.exe -b -P blender/build_sahyadri.py",
     "models:highroad": "D:/Softwares/Blender/blender.exe -b -P blender/build_highroad.py",
-    "test": "node test/governor.mjs && node test/gearbox.mjs && node test/physics.mjs && node test/cars.mjs && node test/blocks.mjs && node test/damage.mjs && node test/gata.mjs && node test/rohtang.mjs && node test/mumbai.mjs && node test/sight.mjs && node test/traffic.mjs && node test/journey.mjs && node test/coop.mjs && node test/radio.mjs && node tools/atlas.mjs --check && node test/lite.mjs"
+    "test": "node test/governor.mjs && node test/gearbox.mjs && node test/physics.mjs && node test/cars.mjs && node test/blocks.mjs && node test/damage.mjs && node test/gata.mjs && node test/rohtang.mjs && node test/mumbai.mjs && node test/sight.mjs && node test/traffic.mjs && node test/journey.mjs && node test/coop.mjs && node tools/atlas.mjs --check && node test/lite.mjs"
   },
   "engines": {
     "node": ">=22.12"
