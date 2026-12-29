@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d130c">
+<meta name="robots" content="noindex">
+<title>Long Overdue</title>
+<style>
+@font-face { font-family: Barlow; src: url(font.woff2) format('woff2'); font-weight: 600; font-display: swap; }
+* { box-sizing: border-box; margin: 0; }
+body { min-height: 100dvh; background: #1d130c; color: #f6ead0; font: 600 20px/1.35 Barlow, 'Arial Narrow', sans-serif; display: grid; align-items: center; padding: max(28px, env(safe-area-inset-top)) max(28px, 7vw) max(28px, env(safe-area-inset-bottom)); overflow-x: hidden; }
+svg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+h1 { font-size: clamp(60px, 13vw, 132px); line-height: .9; padding-bottom: .13em; margin-bottom: 10px; }
+p { max-width: 30em; text-wrap: pretty; } #state { margin: 26px 0 18px; min-height: 1.35em; } #why { margin: -6px 0 22px; max-width: 26em; color: #cbbd9f; font-size: 17px; }
+#join { display: inline-block; background: #ff6a2b; color: #2b1d13; font-size: 28px; padding: 12px 34px 15px; border-radius: 3px; text-decoration: none; }
+#join:hover { background: #ff8148; } #join:focus-visible { outline: 2px solid #f6ead0; outline-offset: 3px; }
+#join:not([href]) { background: rgba(28, 17, 10, .75); color: #cbbd9f; cursor: default; }
+</style>
+<svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path fill="#6d4632" d="M0 0H1200V700H0z"/><path fill="#8a5638" d="M0 260 1200 180V700H0z"/>
+  <path fill="#5a3a2c" d="M420 420 640 170 760 300 900 110 1200 400V700H420z"/><path fill="#70493a" d="M900 110 960 290 880 420 760 300z"/><path fill="#70493a" d="M640 170 690 330 600 430 540 285z"/>
+  <path fill="#3d281d" d="M0 430 260 330 520 470 820 400 1200 500V700H0z"/><path fill="#4a3022" d="M820 400 1200 500V560L900 520z"/>
+  <path fill="#1d130c" d="M0 560 420 500 800 590 1200 540V700H0z"/><defs><linearGradient id="s"><stop stop-color="#1d130c" stop-opacity=".8"/><stop offset="1" stop-color="#1d130c" stop-opacity="0"/></linearGradient></defs><path fill="url(#s)" d="M0 0H1200V700H0z"/>
+</svg>
+<main>
+  <h1>Long Overdue</h1>
+  <p>The trip we always wanted.</p>
+  <p id="state" role="status">Looking for the game…</p>
+  <p id="why" hidden>The game sleeps when nobody is driving. Keep this page open: the button lights up as soon as it is awake.</p>
+  <a id="join" role="link" aria-disabled="true">Drive</a>
+</main>
+<script>
+// Long Overdue Lite's front door. This page never sleeps; the game's server does, after 15 minutes with nobody on it, and takes
+// about a minute to wake. Asking it for its status wakes it, so the page keeps asking and lights the button once it answers.
+const $ = (s) => document.querySelector(s), HOME = 'https://long-overdue-lite.onrender.com';
+const MAPS = { valley: 'The Valley', gata: 'Gata Loops', rohtang: 'Manali to Rohtang', mumbai: 'Mumbai to Lonavala', mumbai2: 'Mumbai to Lonavala', mumbai3: 'Mumbai to Lonavala', mumbai4: 'Mumbai to Lonavala', mumbai5: 'Mumbai to Lonavala', home1: 'The shortcut home' };
+let timer, since = 0;
+const get = async (u, ms = 6000) => { const r = await fetch(u, { cache: 'no-store', signal: AbortSignal.timeout(ms) }); if (!r.ok) throw new Error(r.status); return r.json(); };
+function show(text, open, why = false) { if ($('#state').textContent !== text) $('#state').textContent = text; $('#why').hidden = !why; const j = $('#join'); if (open) { j.href = HOME + location.search; j.removeAttribute('aria-disabled'); } else { j.removeAttribute('href'); j.setAttribute('aria-disabled', 'true'); } }
+function tell(s) { const n = s.players, map = Object.hasOwn(MAPS, s.map) ? MAPS[s.map] : ''; show(n >= s.max ? `The game is full (${n} of ${s.max}). Wait for someone to leave.` : n ? `The game is awake. ${n} of ${s.max} playing${map ? ', ' + map : ''}.` : 'The game is awake. Press Drive.', n < s.max); }
+async function look() {
+  clearTimeout(timer); let wait = 5000;
+  try { const s = await get(HOME + '/status', since ? 20000 : 4000); since = 0; tell(s); }
+  catch { since ||= Date.now(); wait = 3000; const secs = Math.round((Date.now() - since) / 1000); show(Date.now() - since < 180000 ? `Waking up the game. This can take a minute, please be patient… ${secs ? secs + ' s' : ''}` : 'The game is not answering. Check your internet connection. Still trying…', false, true); }
+  if (!document.hidden) timer = setTimeout(look, wait);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); }); addEventListener('pageshow', (e) => { if (e.persisted) look(); }); look();
+</script>
+</html>
