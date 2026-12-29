@@ -1,18 +1,9 @@
-// The dashboard radio: live Bollywood and English stations, streamed straight from the broadcasters. Nothing is stored here.
-// Found through radio-browser.info; stations come and go, so one that does not answer is skipped.
+// The dashboard radio. Lite: one station of our own, Long Overdue FM, played from the game's own files and looped, because a
+// web portal allows no streams from other sites. The track was made for the game on Suno, on a plan with commercial use rights.
 import { clamp } from './util.js';
 
 export const STATIONS = [ // name on the display, address, kind of music
-  ['Bollywood Now', 'https://drive.uber.radio/uber/bollywoodnow/icecast.audio', 'Latest Bollywood'],
-  ['Capital FM London', 'https://media-ssl.musicradio.com/CapitalMP3', 'English hits'],
-  ['New Hindi Hits', 'https://server.mixify.in/listen/new_hits/radio.mp3', 'Latest Bollywood'],
-  ['Top Hits', 'https://api.onlyhit.us/tophits', 'English hits'],
-  ['Retro Bollywood 90s', 'https://stream.zeno.fm/fdgs82xkzhhvv', '90s Bollywood'],
-  ['Nostalgic Bollywood', 'https://www.desizoneradio.com/relay3', '90s Bollywood'],
-  ['Kumar Sanu Radio', 'https://stream.zeno.fm/shxt7qxapy8uv', '90s Bollywood'],
-  ['Desi Hits 2000s', 'https://www.desizoneradio.com/relay2', '2000s Bollywood'],
-  ['Bollywood 2010s', 'https://drive.uber.radio/uber/bollywood2010s/icecast.audio', '2010s Bollywood'],
-  ['Radio Mirchi', 'https://playerservices.streamtheworld.com/api/livestream-redirect/SFO_HIN_PSTAAC.aac', 'Bollywood mix'],
+  ['Long Overdue FM', '/radio/highway-house.mp3', 'Highway House'],
 ];
 export const VOLUME = .3, WAIT = 15, TRIES = 6; // never louder than this share of full volume; seconds of silence before trying the next station; how many in a row before giving up
 
@@ -20,14 +11,14 @@ export class Radio {
   constructor({ ctx, make = () => new Audio(), stay = false }) { Object.assign(this, { ctx, make, stay }); /* stay: never move on to another station */ this.vol = .75; /* the stereo's volume: .25, .5 or .75 (as loud as it always was) */ this.n = 0; this.state = 'off'; this.idle = this.tries = this.at = 0; }
   get on() { return this.state === 'tuning' || this.state === 'playing'; }
   get name() { return STATIONS[this.n][0]; }
-  get kind() { return `${STATIONS[this.n][2]}, ${this.n + 1} of ${STATIONS.length}`; }
+  get kind() { return STATIONS.length > 1 ? `${STATIONS[this.n][2]}, ${this.n + 1} of ${STATIONS.length}` : STATIONS[this.n][2]; }
   play(n = this.n) { this.tries = 0; this.tune(n); }
-  next() { this.play(this.n + 1); }
+  next() { if (STATIONS.length > 1 || !this.on) this.play(this.n + 1); } // lite: with one station, a tap on the dial leaves the track playing
   stop(state = 'off') { this.state = state; const a = this.a; if (a) { a.pause(); a.removeAttribute('src'); a.load(); } } // without an address it stops downloading too
   tune(n) {
     this.n = (n % STATIONS.length + STATIONS.length) % STATIONS.length; this.state = 'tuning'; this.idle = this.at = 0;
     if (this.a) { const o = this.a; o.onerror = null; o.pause?.(); o.removeAttribute?.('src'); o.load?.(); this.src?.disconnect?.(); this.a = null; } // a fresh player for each station: on iPhones a player that changes station can slip out of the mixer, and the volume stops working
-    { const a = this.a = this.make(), c = this.ctx(); a.crossOrigin = 'anonymous'; a.preload = 'none'; a.onerror = () => { if (this.on) this.fail(); };
+    { const a = this.a = this.make(), c = this.ctx(); a.crossOrigin = 'anonymous'; a.preload = 'none'; a.loop = true; /* lite: the one track goes round */ a.onerror = () => { if (this.on) this.fail(); };
       const s = this.src = c.createMediaElementSource(a); if (!this.gain) { this.tone = c.createBiquadFilter(); this.tone.type = 'lowpass'; this.tone.frequency.value = 16000; this.gain = c.createGain(); this.gain.gain.value = 0; let out = this.tone.connect(this.gain); if (this.stay && c.createStereoPanner) out = out.connect(this.side = c.createStereoPanner()); out.connect(c.destination); } s.connect(this.tone); } // through the mixer, because iPhones ignore an element's own volume
     this.a.src = STATIONS[this.n][1]; this.go();
   }
@@ -37,7 +28,7 @@ export class Radio {
   pause(hidden) { if (hidden && this.on) { this.stop(); this.back = true; } else if (!hidden && this.back) { this.back = false; this.play(); } } // a phone in a pocket should not spend data
   update(dt, { inside, low, mute, share = inside ? 1 : .5, pan = 0 }) {
     if (!this.on) return; const a = this.a, c = this.ctx();
-    if (a.currentTime > this.at) { this.at = a.currentTime; this.idle = 0; if (this.state === 'tuning') { this.state = 'playing'; this.tries = 0; } } else if (!this.held && (this.idle += dt) > WAIT) { this.fail(); return; }
+    if (a.currentTime !== this.at) { this.at = a.currentTime; /* !==, not >: a looping track goes back to the start and is still playing */ this.idle = 0; if (this.state === 'tuning') { this.state = 'playing'; this.tries = 0; } } else if (!this.held && (this.idle += dt) > WAIT) { this.fail(); return; }
     this.gain.gain.setTargetAtTime(mute ? 0 : VOLUME * share * (low ? .35 : 1) * (this.vol / .75), c.currentTime, .12); this.tone.frequency.setTargetAtTime(inside ? 16000 : 900, c.currentTime, .12); this.side?.pan.setTargetAtTime(pan, c.currentTime, .12); // from outside it is muffled; quieter while a friend talks
   }
 }

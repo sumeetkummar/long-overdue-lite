@@ -370,7 +370,7 @@ async function boot() {
   const cockpit = Object.assign(new Cockpit(cabin, rig), { lite: LITE }), shade = atmos.sun.shadow.radius;
   // --- the radio: only from the driver's seat, by tapping the strip under the map on the dashboard screen
   const radio = new Radio({ ctx: () => sound.c }), others = new Nearby({ ctx: () => sound.c }), hush = $('#hush'), ray = new THREE.Raycaster(), aim = new THREE.Vector2(); { const v = +store.get('washboard-volume'); if ([.25, .5, .75].includes(v)) radio.vol = v; } cockpit.tune(radio); document.fonts?.ready.then(() => { cockpit.radio.s = ''; cockpit.tune(radio); });
-  const onRadio = (e) => { if (true || !S.playing || S.cam !== 5 || S.fix?.on) return null; aim.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray.setFromCamera(aim, camera); return cockpit.touched(ray); };
+  const onRadio = (e) => { if (!S.playing || S.cam !== 5 || S.fix?.on) return null; aim.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray.setFromCamera(aim, camera); return cockpit.touched(ray); };
   function dial(part) {
     if (part === 'lamp') { sound.lever('switch'); note(cockpit.flick() ? 'Cabin light on' : 'Cabin light off'); return; } // the roof lamp between the visors
     if (!sound.c) return; sound.lever('switch'); cockpit.press = 1; if (part?.startsWith('vol')) { radio.vol = +part.slice(3); store.set('washboard-volume', String(radio.vol)); cockpit.tune(radio); return; } if (radio.on && part === 'power') { radio.stop(); return; } if (radio.on) radio.next(); else radio.play();

@@ -79,7 +79,7 @@ export const TIPS = [
   { id: 'fuel', when: (g) => g.fuel !== undefined && g.fuel < .2 && g.fuel > 0, keep: 6, say: 'Low fuel. Find a pump', at: ['#fuel'] },
   { id: 'pump', when: (g) => g.pump && g.fuel < .97, gone: (g) => !g.pump || g.fuel >= .97, say: 'Hold to fill up', key: ['U'], at: ['#pump'], g: 'hold' },
   { id: 'dark', when: (g) => g.dark && g.beam === 0 && g.engine, gone: (g) => g.beam > 0, keep: 10, say: 'Lights on', key: ['K'], at: ['#beam'], g: 'tap' },
-  { id: 'tune', when: (g) => false && g.tune, /* lite: no radio */ gone: (g) => g.tuned, drop: (g) => g.broken || g.burst || g.stalled || g.stuck > .9 || g.fixing, keep: 12, // the dashboard radio, on the first road after The Valley: sit inside, look over at it, tap it. drop: something more urgent; it comes back later
+  { id: 'tune', when: (g) => g.tune, gone: (g) => g.tuned, drop: (g) => g.broken || g.burst || g.stalled || g.stuck > .9 || g.fixing, keep: 12, // the dashboard radio, on the first road after The Valley: sit inside, look over at it, tap it. drop: something more urgent; it comes back later
     step: (g) => !g.inside ? { say: 'Music? Sit inside', key: ['C'], tapAt: ['#quick [aria-label=Camera]'], g: 'tap' } : !g.facing ? { say: 'Look at the radio', g: 'drag', aim: g.toRadio } : { say: 'Tap the radio', g: 'tap', aim: g.onRadio } },
   { id: 'photo', when: (g) => g.photo, gone: (g) => !g.photo, keep: 9, say: 'Nice view? Take a photo', key: ['Y'], at: ['#photo'], g: 'tap' },
   // with friends, one thing at a time, when it happens
