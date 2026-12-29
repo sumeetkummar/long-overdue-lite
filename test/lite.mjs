@@ -12,6 +12,16 @@ check('generated names are always accepted', Array.from({ length: 200 }, () => p
 check('typed names are refused', ['Sumit', 'Dusty', 'Dusty Mango x', '<b>Dusty Mango', 'dusty mango', ''].every((n) => okName(n) === null));
 check('every name word is short and kind', [...FIRST, ...LAST].every((w) => /^[A-Z][a-z]{1,8}$/.test(w)));
 check('six emotes', EMOTES.length === 6);
+{ // the radio: one station of our own, from the game's own files, that keeps playing as it loops
+  const { STATIONS, Radio, WAIT } = await import('../src/radio.js');
+  check('one built-in station, no outside streams', STATIONS.length === 1 && STATIONS[0][1].startsWith('/radio/') && fs.existsSync(path.join('public', STATIONS[0][1])));
+  const node = () => ({ connect: (x) => x, gain: { value: 0, setTargetAtTime() {} }, frequency: { value: 0, setTargetAtTime() {} } }), ctx = { currentTime: 0, destination: {}, createBiquadFilter: node, createGain: node, createMediaElementSource: () => ({ connect() {}, disconnect() {} }) };
+  const a = { currentTime: 0, play: () => Promise.resolve(), pause() {}, load() {}, removeAttribute() {} }, r = new Radio({ ctx: () => ctx, make: () => a });
+  r.play(); for (let t = 0; t < 2; t += .1) { a.currentTime += .1; r.update(.1, { inside: true }); }
+  check('the track loops', a.loop === true && r.state === 'playing');
+  a.currentTime = 0; for (let t = 0; t < WAIT + 2; t += .1) { a.currentTime += .1; r.update(.1, { inside: true }); } check('and is still playing after it goes round', r.state === 'playing');
+  r.next(); check('a tap on the dial does not restart it', a.currentTime > 1 && r.on);
+}
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lite-')); fs.writeFileSync(path.join(dir, 'index.html'), '<p>hi'); const { server } = createHost(dir);
 await new Promise((r) => server.listen(0, '127.0.0.1', r)); const port = server.address().port;
